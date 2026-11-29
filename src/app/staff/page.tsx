@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getSession } from '@/lib/auth/session';
 import { prisma } from '@/lib/prisma';
-import { Building2, Users, GraduationCap, BookOpen, LogOut, Settings, History } from 'lucide-react';
+import { Building2, Users, GraduationCap, BookOpen, LogOut, Settings, History, Wallet } from 'lucide-react';
 import SchoolAdminSettingsClient from './SchoolAdminSettingsClient';
 import StaffPortalClient from './StaffPortalClient';
 
@@ -102,6 +102,14 @@ export default async function SchoolAdminPortalPage() {
           </div>
 
           <div className="flex items-center gap-4">
+            <Link
+              href="/staff/fees"
+              className="inline-flex items-center gap-1.5 text-xs text-[#6B645D] hover:text-[#2C2825] font-mono transition-colors"
+            >
+              <Wallet className="w-3.5 h-3.5" />
+              Fees
+            </Link>
+
             <Link
               href="/staff/grade-history"
               className="inline-flex items-center gap-1.5 text-xs text-[#6B645D] hover:text-[#2C2825] font-mono transition-colors"

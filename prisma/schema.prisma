@@ -317,6 +317,11 @@ model StudentTermStatus {
   term_id                String
   fees_paid              Boolean        @default(false)
   result_locked          Boolean        @default(false)
+  paidAt                 DateTime?
+  markedById             String?
+  paymentMethod          String?
+  reference              String?
+  note                   String?
   teacherComment         String?
   principalComment       String?
   teacherCommentSource   CommentSource?
