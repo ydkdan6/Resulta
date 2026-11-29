@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import { getSession } from '@/lib/auth/session';
 import { prisma } from '@/lib/prisma';
-import { Building2, Users, GraduationCap, BookOpen, LogOut } from 'lucide-react';
+import { Building2, Users, GraduationCap, BookOpen, LogOut, Settings } from 'lucide-react';
 import SchoolAdminSettingsClient from './SchoolAdminSettingsClient';
 import StaffPortalClient from './StaffPortalClient';
 
@@ -21,6 +22,10 @@ export default async function SchoolAdminPortalPage() {
 
   if (session.role !== 'school_admin' && session.role !== 'platform_admin') {
     redirect('/staff/login');
+  }
+
+  if (session.must_change_password) {
+    redirect('/staff/settings');
   }
 
   const school = session.school_id
@@ -96,15 +101,25 @@ export default async function SchoolAdminPortalPage() {
             </div>
           </div>
 
-          <form action="/api/auth/logout" method="POST">
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 text-xs text-[#6B645D] hover:text-[#671B24] font-mono transition-colors cursor-pointer"
+          <div className="flex items-center gap-4">
+            <Link
+              href="/staff/settings"
+              className="inline-flex items-center gap-1.5 text-xs text-[#6B645D] hover:text-[#2C2825] font-mono transition-colors"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              Sign Out
-            </button>
-          </form>
+              <Settings className="w-3.5 h-3.5" />
+              Settings
+            </Link>
+
+            <form action="/api/auth/logout" method="POST">
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 text-xs text-[#6B645D] hover:text-[#671B24] font-mono transition-colors cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Sign Out
+              </button>
+            </form>
+          </div>
         </div>
       </header>
 

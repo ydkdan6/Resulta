@@ -1,8 +1,9 @@
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import { getSession } from '@/lib/auth/session';
 import { getTeacherAssignedClasses } from '@/lib/auth/scope';
 import { prisma } from '@/lib/prisma';
-import { LogOut, KeyRound } from 'lucide-react';
+import { LogOut, KeyRound, Settings } from 'lucide-react';
 import TeacherMyClassesClient from './TeacherMyClassesClient';
 
 export const instant = false;
@@ -16,6 +17,10 @@ export default async function TeacherMyClassesPage() {
 
   if (session.role !== 'teacher' && session.role !== 'school_admin' && session.role !== 'platform_admin') {
     redirect('/staff/login');
+  }
+
+  if (session.must_change_password) {
+    redirect('/staff/my-classes/settings');
   }
 
   const [assignedClasses, school] = session.school_id
@@ -56,9 +61,17 @@ export default async function TeacherMyClassesPage() {
           </div>
 
           <div className="flex items-center gap-4">
+            <Link
+              href="/staff/my-classes/settings"
+              className="inline-flex items-center gap-1.5 text-xs text-[#6B645D] hover:text-[#2C2825] font-mono transition-colors"
+            >
+              <Settings className="w-3.5 h-3.5" />
+              Settings
+            </Link>
+
             {session.must_change_password && (
               <a
-                href="/staff/change-password"
+                href="/staff/my-classes/settings"
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium bg-[#F6EBEB] text-[#671B24] border border-[#F0D5D5] hover:bg-[#F0D5D5] transition-colors"
               >
                 <KeyRound className="w-3.5 h-3.5" />

@@ -29,11 +29,11 @@ export default function StaffLoginPage() {
         throw new Error(data.error || "Authentication failed.");
       }
 
-      let target = "/staff";
+      let target = data.user.must_change_password ? "/staff/settings" : "/staff";
       if (data.user.role === "platform_admin") {
         target = "/admin";
       } else if (data.user.role === "teacher") {
-        target = data.user.must_change_password ? "/staff/change-password" : "/staff/my-classes";
+        target = data.user.must_change_password ? "/staff/my-classes/settings" : "/staff/my-classes";
       }
 
       window.location.href = target;
