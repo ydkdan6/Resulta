@@ -181,6 +181,7 @@ model Student {
   department_id    String?
   status                 StudentStatus @default(ACTIVE)
   not_in_latest_upload   Boolean       @default(false)
+  deletedAt              DateTime?
   created_at             DateTime      @default(now())
   updated_at             DateTime      @updatedAt
 
@@ -192,6 +193,7 @@ model Student {
   pins         Pin[]
   complaints   Complaint[]
   shareLedgerEntries ShareLedgerEntry[]
+  gradeHistories     GradeHistory[]
 
   @@unique([school_id, admission_number])
   @@index([school_id])
@@ -284,6 +286,28 @@ model Result {
 enum CommentSource {
   AUTO
   MANUAL
+}
+
+model GradeHistory {
+  id            String   @id @default(uuid())
+  schoolId      String
+  studentId     String
+  subjectId     String
+  termId        String
+  field         String
+  oldValue      String?
+  newValue      String?
+  changedById   String
+  changedByRole String
+  changedAt     DateTime @default(now())
+  reason        String?
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId])
+  @@index([studentId])
+  @@index([termId])
+  @@index([changedAt])
 }
 
 model StudentTermStatus {
