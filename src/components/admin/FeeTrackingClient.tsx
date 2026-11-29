@@ -23,12 +23,14 @@ interface OptionItem {
 }
 
 interface FeeTrackingClientProps {
+  schoolId?: string;
   terms: OptionItem[];
   defaultTermId: string;
   classes: OptionItem[];
 }
 
 export default function FeeTrackingClient({
+  schoolId,
   terms,
   defaultTermId,
   classes,
@@ -60,6 +62,7 @@ export default function FeeTrackingClient({
     setLoading(true);
     try {
       const res = await getFeeTrackingDataAction({
+        schoolId,
         termId,
         classId: classId || undefined,
         status,
@@ -83,6 +86,7 @@ export default function FeeTrackingClient({
     setSubmitting(true);
     try {
       const res = await markStudentsPaidAction({
+        schoolId,
         termId,
         studentIds: markModalIds,
         paymentMethod,
@@ -106,6 +110,7 @@ export default function FeeTrackingClient({
     setSubmitting(true);
     try {
       const res = await undoStudentPaidAction({
+        schoolId,
         termId,
         studentId: undoTarget.id,
       });
@@ -120,6 +125,7 @@ export default function FeeTrackingClient({
 
   const handleExportCsv = async () => {
     const res = await exportFeesCsvAction({
+      schoolId,
       termId,
       classId: classId || undefined,
       status,

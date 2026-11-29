@@ -17,6 +17,8 @@ import {
   Settings,
   ShieldCheck,
   LogOut,
+  Wallet,
+  History,
 } from 'lucide-react';
 import type { AdminSchoolSummary, AdminScopedSchool } from '@/lib/admin/school-context';
 
@@ -32,6 +34,8 @@ const SECTIONS = [
   { slug: 'classes', label: 'Classes & Subjects', icon: BookOpen },
   { slug: 'grading', label: 'Grading', icon: Award },
   { slug: 'payments', label: 'Payments & Shares', icon: CreditCard },
+  { slug: 'fees', label: 'Fees', icon: Wallet },
+  { slug: 'grade-history', label: 'Grade History', icon: History },
   { slug: 'audit-logs', label: 'Audit Logs', icon: ShieldCheck },
   { slug: 'settings', label: 'Settings', icon: Settings },
 ] as const;

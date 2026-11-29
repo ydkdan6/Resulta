@@ -3,7 +3,21 @@
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/auth/session';
 
+function resolveFeeSchoolId(
+  session: { role: string; school_id: string | null },
+  requestedSchoolId?: string | null
+): string | null {
+  if (session.role === 'platform_admin') {
+    return requestedSchoolId || session.school_id || null;
+  }
+  if (session.role === 'school_admin') {
+    return session.school_id;
+  }
+  return null;
+}
+
 export async function getFeeTrackingDataAction(input: {
+  schoolId?: string;
   termId: string;
   classId?: string;
   status?: 'ALL' | 'PAID' | 'UNPAID';
@@ -12,14 +26,13 @@ export async function getFeeTrackingDataAction(input: {
   pageSize?: number;
 }) {
   const session = await getSession();
-  if (!session || !session.school_id) {
+  if (!session) {
     return { success: false as const, message: 'Unauthorized.' };
   }
-  if (session.role !== 'school_admin' && session.role !== 'platform_admin') {
+  const schoolId = resolveFeeSchoolId(session, input.schoolId);
+  if (!schoolId) {
     return { success: false as const, message: 'School administrator privileges required.' };
   }
-
-  const schoolId = session.school_id;
   const page = Math.max(1, input.page || 1);
   const pageSize = Math.min(100, Math.max(1, input.pageSize || 25));
 
@@ -127,6 +140,7 @@ export async function getFeeTrackingDataAction(input: {
 }
 
 export async function markStudentsPaidAction(input: {
+  schoolId?: string;
   termId: string;
   studentIds: string[];
   paymentMethod: string;
@@ -134,17 +148,16 @@ export async function markStudentsPaidAction(input: {
   note?: string;
 }) {
   const session = await getSession();
-  if (!session || !session.school_id) {
+  if (!session) {
     return { success: false as const, message: 'Unauthorized.' };
   }
-  if (session.role !== 'school_admin' && session.role !== 'platform_admin') {
+  const schoolId = resolveFeeSchoolId(session, input.schoolId);
+  if (!schoolId) {
     return { success: false as const, message: 'Only School Admins can mark payments.' };
   }
   if (!input.studentIds.length) {
     return { success: false as const, message: 'No students selected.' };
   }
-
-  const schoolId = session.school_id;
   const [term, students] = await Promise.all([
     prisma.term.findFirst({
       where: { id: input.termId, school_id: schoolId },
@@ -216,18 +229,18 @@ export async function markStudentsPaidAction(input: {
 }
 
 export async function undoStudentPaidAction(input: {
+  schoolId?: string;
   termId: string;
   studentId: string;
 }) {
   const session = await getSession();
-  if (!session || !session.school_id) {
+  if (!session) {
     return { success: false as const, message: 'Unauthorized.' };
   }
-  if (session.role !== 'school_admin' && session.role !== 'platform_admin') {
+  const schoolId = resolveFeeSchoolId(session, input.schoolId);
+  if (!schoolId) {
     return { success: false as const, message: 'Only School Admins can undo payments.' };
   }
-
-  const schoolId = session.school_id;
   const [term, student] = await Promise.all([
     prisma.term.findFirst({
       where: { id: input.termId, school_id: schoolId },
@@ -274,6 +287,7 @@ export async function undoStudentPaidAction(input: {
 }
 
 export async function exportFeesCsvAction(input: {
+  schoolId?: string;
   termId: string;
   classId?: string;
   status?: 'ALL' | 'PAID' | 'UNPAID';
