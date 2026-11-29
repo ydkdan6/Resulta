@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { ShieldCheck, Search, Filter, RefreshCw, Calendar, User, FileText, ChevronDown, ChevronRight } from "lucide-react";
+import { formatAuditDetails } from "@/lib/formatAuditDetails";
 
 interface AuditLogEntry {
   id: string;
@@ -234,16 +235,32 @@ export default function AuditLogViewer({ portalType, schoolId, schools = [] }: P
                     <td className="py-2.5 px-3 font-mono text-[#6B645D]">
                       {log.entity}
                     </td>
-                    <td className="py-2.5 px-3 text-[#47423D] max-w-xs truncate">
-                      {log.reason ? (
-                        <span className="italic">"{log.reason}"</span>
-                      ) : log.new_values ? (
-                        <span className="font-mono text-[10px] text-[#6B645D]">
-                          {JSON.stringify(log.new_values).slice(0, 60)}...
-                        </span>
-                      ) : (
-                        "-"
-                      )}
+                    <td className="py-2.5 px-3 text-[#47423D] max-w-xs">
+                      {(() => {
+                        const formatted = formatAuditDetails(
+                          log.action,
+                          log.reason || log.new_values
+                        );
+                        return (
+                          <div className="flex items-center gap-2">
+                            <span className="truncate" title={formatted.summary}>
+                              {formatted.summary}
+                            </span>
+                            {formatted.items.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setExpandedLogId(isExpanded ? null : log.id);
+                                }}
+                                className="shrink-0 text-[10px] font-mono text-[#3F4E40] hover:underline cursor-pointer"
+                              >
+                                {isExpanded ? "Hide" : "View details"}
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </td>
                   </tr>
                 );
