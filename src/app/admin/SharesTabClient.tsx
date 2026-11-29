@@ -79,11 +79,12 @@ export interface LedgerEntryItem {
 
 interface Props {
   schools: { id: string; name: string; slug: string }[];
+  fixedSchoolId?: string;
 }
 
-export default function SharesTabClient({ schools }: Props) {
+export default function SharesTabClient({ schools, fixedSchoolId }: Props) {
   // Filter states
-  const [selectedSchoolId, setSelectedSchoolId] = useState<string>("");
+  const [selectedSchoolId, setSelectedSchoolId] = useState<string>(fixedSchoolId || "");
   const [selectedTermId, setSelectedTermId] = useState<string>("");
   const [startDate, setStartDate] = useState<string>("");
   const [endDate, setEndDate] = useState<string>("");

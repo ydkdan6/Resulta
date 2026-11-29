@@ -172,11 +172,21 @@ export default function PaymentsClient({ schoolName, schoolLogo }: Props) {
     loadPaymentData();
   }, [loadPaymentData]);
 
+  useEffect(() => {
+    if (!successMsg) return;
+    const timer = setTimeout(() => setSuccessMsg(null), 4000);
+    return () => clearTimeout(timer);
+  }, [successMsg]);
+
   // Handle Mark as Paid (bulk or single)
+  const [markingStudentId, setMarkingStudentId] = useState<string | null>(null);
   const handleMarkPaid = async (studentIds: string[]) => {
     if (studentIds.length === 0 || !selectedTermId) return;
     try {
       setActionLoading(true);
+      if (studentIds.length === 1) {
+        setMarkingStudentId(studentIds[0]);
+      }
       setErrorMsg(null);
       setSuccessMsg(null);
 
@@ -192,12 +202,22 @@ export default function PaymentsClient({ schoolName, schoolLogo }: Props) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to update payment status.");
 
-      setSuccessMsg(`Marked ${data.updated_count} student(s) as paid.`);
+      if (studentIds.length === 1) {
+        const student = students.find((st) => st.id === studentIds[0]);
+        setSuccessMsg(
+          student
+            ? `${student.full_name} has been marked as paid.`
+            : `Marked 1 student as paid.`
+        );
+      } else {
+        setSuccessMsg(`Marked ${data.newly_paid_count ?? data.updated_count} student(s) as paid.`);
+      }
       await loadPaymentData();
     } catch (err: unknown) {
       setErrorMsg((err as Error).message);
     } finally {
       setActionLoading(false);
+      setMarkingStudentId(null);
     }
   };
 
@@ -465,6 +485,25 @@ export default function PaymentsClient({ schoolName, schoolLogo }: Props) {
           </button>
         </div>
       </div>
+
+      {/* Top-right Toast Notification */}
+      {successMsg && (
+        <div
+          role="status"
+          className="fixed top-4 right-4 z-50 flex items-center gap-2.5 bg-[#3F4E40] text-white px-4 py-3 rounded-sm shadow-lg border border-[#2C372D] text-xs font-medium max-w-sm"
+        >
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span className="flex-1">{successMsg}</span>
+          <button
+            type="button"
+            onClick={() => setSuccessMsg(null)}
+            className="text-white/80 hover:text-white ml-1"
+            aria-label="Dismiss notification"
+          >
+            &times;
+          </button>
+        </div>
+      )}
 
       {/* Metrics Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
@@ -793,9 +832,9 @@ export default function PaymentsClient({ schoolName, schoolLogo }: Props) {
                           type="button"
                           disabled={actionLoading}
                           onClick={() => handleMarkPaid([s.id])}
-                          className="px-2 py-1 bg-white border border-[#D1CCC2] hover:bg-[#FAF8F3] text-[11px] rounded-sm text-[#3F4E40] cursor-pointer"
+                          className="px-2 py-1 bg-white border border-[#D1CCC2] hover:bg-[#FAF8F3] text-[11px] rounded-sm text-[#3F4E40] cursor-pointer disabled:opacity-50"
                         >
-                          Mark Paid
+                          {markingStudentId === s.id ? "Marking..." : "Mark Paid"}
                         </button>
                       ) : (
                         <button

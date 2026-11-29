@@ -127,3 +127,5 @@ Before considering a task complete:
 - Do not claim a feature is complete or secure unless it has been implemented and appropriately tested.
 
 **Overall objective:** Build a reliable, secure, maintainable and performant school result management platform that can support multiple Nigerian schools without exposing one school's data to another or compromising students' academic records.
+
+Send soft copy to student mail.

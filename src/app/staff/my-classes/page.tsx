@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/auth/session';
 import { getTeacherAssignedClasses } from '@/lib/auth/scope';
+import { prisma } from '@/lib/prisma';
 import { LogOut, KeyRound } from 'lucide-react';
 import TeacherMyClassesClient from './TeacherMyClassesClient';
 
@@ -17,9 +18,15 @@ export default async function TeacherMyClassesPage() {
     redirect('/staff/login');
   }
 
-  const assignedClasses = session.school_id
-    ? await getTeacherAssignedClasses(session.id, session.school_id)
-    : [];
+  const [assignedClasses, school] = session.school_id
+    ? await Promise.all([
+        getTeacherAssignedClasses(session.id, session.school_id),
+        prisma.school.findUnique({
+          where: { id: session.school_id },
+          select: { logo_url: true },
+        }),
+      ])
+    : [[], null];
 
   return (
     <div className="min-h-screen bg-[#FAF8F3] text-[#2C2825] flex flex-col justify-between">
@@ -27,9 +34,17 @@ export default async function TeacherMyClassesPage() {
       <header className="border-b border-[#E9E4D9] bg-[#FFFFFF]">
         <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded bg-[#3F4E40] text-white flex items-center justify-center font-serif font-bold text-sm">
-              T
-            </div>
+            {school?.logo_url ? (
+              <img
+                src={school.logo_url}
+                alt={`${session.school_name || 'School'} logo`}
+                className="w-8 h-8 rounded object-cover border border-[#E9E4D9] shrink-0"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded bg-[#3F4E40] text-white flex items-center justify-center font-serif font-bold text-sm shrink-0">
+                T
+              </div>
+            )}
             <div>
               <span className="font-semibold text-base text-[#2C2825] block leading-tight">
                 {session.school_name || 'School Staff Portal'}

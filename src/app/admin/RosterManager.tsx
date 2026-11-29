@@ -94,11 +94,12 @@ interface ImportHistoryRecord {
 
 interface Props {
   schools: SchoolData[];
+  fixedSchoolId?: string;
 }
 
-export default function RosterManager({ schools }: Props) {
+export default function RosterManager({ schools, fixedSchoolId }: Props) {
   const [selectedSchoolId, setSelectedSchoolId] = useState<string>(
-    schools[0]?.id || "",
+    fixedSchoolId || schools[0]?.id || "",
   );
 
   // File state (kept strictly in browser memory)
@@ -353,20 +354,28 @@ export default function RosterManager({ schools }: Props) {
       <div className="bg-white border border-[#E9E4D9] p-6 rounded-sm">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-[#6B645D] mb-1.5 font-medium">
-              Target School
-            </label>
-            <select
-              value={selectedSchoolId}
-              onChange={(e) => setSelectedSchoolId(e.target.value)}
-              className="w-full bg-[#FAF8F3] border border-[#D5CFC4] px-3.5 py-2.5 text-xs text-[#2C2825] rounded-sm focus:outline-none focus:border-[#3F4E40] transition-colors"
-            >
-              {schools.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} ({s.slug})
-                </option>
-              ))}
-            </select>
+            {!fixedSchoolId ? (
+              <>
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#6B645D] mb-1.5 font-medium">
+                  Target School
+                </label>
+                <select
+                  value={selectedSchoolId}
+                  onChange={(e) => setSelectedSchoolId(e.target.value)}
+                  className="w-full bg-[#FAF8F3] border border-[#D5CFC4] px-3.5 py-2.5 text-xs text-[#2C2825] rounded-sm focus:outline-none focus:border-[#3F4E40] transition-colors"
+                >
+                  {schools.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} ({s.slug})
+                    </option>
+                  ))}
+                </select>
+              </>
+            ) : (
+              <div className="text-xs font-mono uppercase tracking-wider text-[#6B645D] mb-1.5 font-medium">
+                Roster Status &mdash; {selectedSchool?.name}
+              </div>
+            )}
             <span className="text-[11px] text-[#6B645D] block mt-1 font-mono">
               Enrolled students: {selectedSchool?._count.students ?? 0} across {selectedSchool?.classes.length ?? 0} classes
             </span>

@@ -1,11 +1,18 @@
 import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
 import { getSession } from '@/lib/auth/session';
 import { prisma } from '@/lib/prisma';
+import { ADMIN_LAST_SCHOOL_COOKIE } from '@/lib/admin/school-context';
+import AdminSchoolSwitcher from '@/components/admin/AdminSchoolSwitcher';
 import AdminDashboardClient from './AdminDashboardClient';
 
 export const instant = false;
 
-export default async function PlatformAdminDashboardPage() {
+export default async function PlatformAdminDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ all?: string }>;
+}) {
   const session = await getSession();
 
   if (!session) {
@@ -14,6 +21,21 @@ export default async function PlatformAdminDashboardPage() {
 
   if (session.role !== 'platform_admin') {
     redirect('/admin/login');
+  }
+
+  const resolvedSearchParams = await searchParams;
+  if (resolvedSearchParams?.all !== '1') {
+    const cookieStore = await cookies();
+    const lastSchoolId = cookieStore.get(ADMIN_LAST_SCHOOL_COOKIE)?.value;
+    if (lastSchoolId) {
+      const lastSchool = await prisma.school.findUnique({
+        where: { id: lastSchoolId },
+        select: { id: true },
+      });
+      if (lastSchool) {
+        redirect(`/admin/schools/${lastSchool.id}/roster`);
+      }
+    }
   }
 
   // Fetch all schools with their classes, subjects, teachers, and payment batches sequentially
@@ -118,12 +140,23 @@ export default async function PlatformAdminDashboardPage() {
   }));
 
   return (
-    <AdminDashboardClient
-      adminName={session.name}
-      adminEmail={session.email}
-      initialSchools={schools}
-      initialTeachers={teacherList}
-      initialBatches={initialBatches}
-    />
+    <>
+      <AdminSchoolSwitcher
+        currentSchool={null}
+        schools={schools.map((s) => ({
+          id: s.id,
+          name: s.name,
+          slug: s.slug,
+          logo_url: s.logo_url,
+        }))}
+      />
+      <AdminDashboardClient
+        adminName={session.name}
+        adminEmail={session.email}
+        initialSchools={schools}
+        initialTeachers={teacherList}
+        initialBatches={initialBatches}
+      />
+    </>
   );
 }

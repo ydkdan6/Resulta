@@ -75,9 +75,17 @@ export default async function SchoolAdminPortalPage() {
       <header className="border-b border-[#E9E4D9] bg-[#FFFFFF]">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded bg-[#3F4E40] text-white flex items-center justify-center font-serif font-bold text-sm">
-              S
-            </div>
+            {school.logo_url ? (
+              <img
+                src={school.logo_url}
+                alt={`${school.name} logo`}
+                className="w-8 h-8 rounded object-cover border border-[#E9E4D9] shrink-0"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded bg-[#3F4E40] text-white flex items-center justify-center font-serif font-bold text-sm shrink-0">
+                S
+              </div>
+            )}
             <div>
               <span className="font-semibold text-base text-[#2C2825] block leading-tight">
                 {school.name}
