@@ -1,10 +1,9 @@
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import { getSession } from '@/lib/auth/session';
 import { getTeacherAssignedClasses } from '@/lib/auth/scope';
 import { prisma } from '@/lib/prisma';
-import { LogOut, KeyRound, Settings } from 'lucide-react';
 import TeacherMyClassesClient from './TeacherMyClassesClient';
+import StaffHeader from '@/components/staff/StaffHeader';
 
 export const instant = false;
 
@@ -34,66 +33,23 @@ export default async function TeacherMyClassesPage() {
     : [[], null];
 
   return (
-    <div className="min-h-screen bg-[#FAF8F3] text-[#2C2825] flex flex-col justify-between">
-      {/* Top Header */}
-      <header className="border-b border-[#E9E4D9] bg-[#FFFFFF]">
-        <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {school?.logo_url ? (
-              <img
-                src={school.logo_url}
-                alt={`${session.school_name || 'School'} logo`}
-                className="w-8 h-8 rounded object-cover border border-[#E9E4D9] shrink-0"
-              />
-            ) : (
-              <div className="w-8 h-8 rounded bg-[#3F4E40] text-white flex items-center justify-center font-serif font-bold text-sm shrink-0">
-                T
-              </div>
-            )}
-            <div>
-              <span className="font-semibold text-base text-[#2C2825] block leading-tight">
-                {session.school_name || 'School Staff Portal'}
-              </span>
-              <span className="text-[11px] font-mono text-[#6B645D]">
-                Teacher: {session.name} ({session.email})
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <Link
-              href="/staff/my-classes/settings"
-              className="inline-flex items-center gap-1.5 text-xs text-[#6B645D] hover:text-[#2C2825] font-mono transition-colors"
-            >
-              <Settings className="w-3.5 h-3.5" />
-              Settings
-            </Link>
-
-            {session.must_change_password && (
-              <a
-                href="/staff/my-classes/settings"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium bg-[#F6EBEB] text-[#671B24] border border-[#F0D5D5] hover:bg-[#F0D5D5] transition-colors"
-              >
-                <KeyRound className="w-3.5 h-3.5" />
-                Change Temp Password
-              </a>
-            )}
-
-            <form action="/api/auth/logout" method="POST">
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 text-xs text-[#6B645D] hover:text-[#671B24] font-mono transition-colors cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                Sign Out
-              </button>
-            </form>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-[#FAF8F3] text-[#2C2825] flex flex-col justify-between overflow-x-hidden">
+      <StaffHeader
+        schoolName={session.school_name || 'School Staff Portal'}
+        schoolLogo={school?.logo_url}
+        fallbackInitial="T"
+        roleLabel="Teacher"
+        userName={session.name}
+        userEmail={session.email}
+        maxWidthClass="max-w-5xl"
+        navItems={[
+          { href: '/staff/my-classes', label: 'My Classes' },
+          { href: '/staff/my-classes/settings', label: 'Settings' },
+        ]}
+      />
 
       {/* Main Workspace */}
-      <main className="max-w-5xl mx-auto px-6 py-8 w-full flex-1">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 w-full flex-1">
         {session.must_change_password && (
           <div className="mb-6 p-4 bg-[#F6EBEB] border border-[#F0D5D5] rounded-sm flex items-center justify-between text-xs text-[#671B24]">
             <div>
