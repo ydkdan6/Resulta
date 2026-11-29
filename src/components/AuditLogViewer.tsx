@@ -255,7 +255,7 @@ export default function AuditLogViewer({ portalType, schoolId, schools = [] }: P
                                 }}
                                 className="shrink-0 text-[10px] font-mono text-[#3F4E40] hover:underline cursor-pointer"
                               >
-                                {isExpanded ? "Hide" : "View details"}
+                                {isExpanded ? "View details" : "View details"}
                               </button>
                             )}
                           </div>
@@ -301,49 +301,94 @@ export default function AuditLogViewer({ portalType, schoolId, schools = [] }: P
         </div>
       )}
 
-      {/* Expanded details view */}
-      {expandedLogId && (
-        <div className="mt-4 p-4 bg-[#FAF8F3] border border-[#E9E4D9] rounded-xs text-xs font-mono">
-          <div className="flex justify-between items-center mb-2 font-bold text-[#2C2825]">
-            <span>Audit Entry Details: {expandedLogId}</span>
-            <button
-              onClick={() => setExpandedLogId(null)}
-              className="text-[#671B24] hover:underline cursor-pointer"
+      {/* Details Modal Popup */}
+      {expandedLogId && (() => {
+        const activeLog = logs.find((l) => l.id === expandedLogId);
+        if (!activeLog) return null;
+        const formattedNew = formatAuditDetails(
+          activeLog.action,
+          activeLog.reason || activeLog.new_values
+        );
+        const formattedOld = activeLog.old_values
+          ? formatAuditDetails(activeLog.action, activeLog.old_values)
+          : null;
+
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+            onClick={() => setExpandedLogId(null)}
+          >
+            <div
+              className="w-full max-w-lg bg-white border border-[#E9E4D9] rounded-sm shadow-lg overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
             >
-              Close
-            </button>
-          </div>
-          {(() => {
-            const activeLog = logs.find((l) => l.id === expandedLogId);
-            if (!activeLog) return null;
-            return (
-              <div className="space-y-2 text-[#47423D]">
-                {activeLog.reason && (
+              <div className="px-5 py-3.5 bg-[#FAF8F3] border-b border-[#E9E4D9] flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-serif font-bold text-[#2C2825]">
+                    Audit Entry Details
+                  </h3>
+                  <p className="text-[11px] font-mono text-[#6B645D]">
+                    {activeLog.action} &middot; {formatTimestamp(activeLog.timestamp)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setExpandedLogId(null)}
+                  className="px-2.5 py-1 text-xs font-mono text-[#671B24] hover:bg-[#F6EBEB] rounded-xs cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+
+              <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto text-xs">
+                {formattedNew.items.length > 0 ? (
                   <div>
-                    <span className="text-[#6B645D]">Reason:</span> {activeLog.reason}
+                    <h4 className="text-[11px] font-mono uppercase text-[#6B645D] mb-2">
+                      Details
+                    </h4>
+                    <dl className="divide-y divide-[#F4F0E6] border border-[#E9E4D9] rounded-xs bg-[#FAF8F3]/50">
+                      {formattedNew.items.map((item) => (
+                        <div
+                          key={item.label}
+                          className="px-3.5 py-2 flex items-baseline justify-between gap-4"
+                        >
+                          <dt className="text-[#6B645D] font-mono">{item.label}</dt>
+                          <dd className="text-[#2C2825] font-medium text-right">
+                            {item.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
                   </div>
+                ) : (
+                  <p className="text-[#47423D]">{formattedNew.summary}</p>
                 )}
-                {activeLog.old_values && (
+
+                {formattedOld && formattedOld.items.length > 0 && (
                   <div>
-                    <span className="text-[#6B645D]">Previous Values:</span>
-                    <pre className="mt-1 p-2 bg-white border border-[#E9E4D9] rounded-xs overflow-x-auto text-[11px]">
-                      {JSON.stringify(activeLog.old_values, null, 2)}
-                    </pre>
-                  </div>
-                )}
-                {activeLog.new_values && (
-                  <div>
-                    <span className="text-[#6B645D]">New / Current Values:</span>
-                    <pre className="mt-1 p-2 bg-white border border-[#E9E4D9] rounded-xs overflow-x-auto text-[11px]">
-                      {JSON.stringify(activeLog.new_values, null, 2)}
-                    </pre>
+                    <h4 className="text-[11px] font-mono uppercase text-[#6B645D] mb-2">
+                      Previous Values
+                    </h4>
+                    <dl className="divide-y divide-[#F4F0E6] border border-[#E9E4D9] rounded-xs bg-[#FAF8F3]/50">
+                      {formattedOld.items.map((item) => (
+                        <div
+                          key={item.label}
+                          className="px-3.5 py-2 flex items-baseline justify-between gap-4"
+                        >
+                          <dt className="text-[#6B645D] font-mono">{item.label}</dt>
+                          <dd className="text-[#2C2825] font-medium text-right">
+                            {item.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
                   </div>
                 )}
               </div>
-            );
-          })()}
-        </div>
-      )}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
