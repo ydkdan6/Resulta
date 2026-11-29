@@ -228,9 +228,10 @@ model Term {
   school_id   String
   session     String     // e.g. "2026/2027"
   term_number Int        // 1, 2, or 3
-  start_date  DateTime?
-  end_date    DateTime?
-  status      TermStatus @default(DRAFT)
+  start_date     DateTime?
+  end_date       DateTime?
+  nextTermBegins DateTime?
+  status         TermStatus @default(DRAFT)
   created_at  DateTime   @default(now())
   updated_at  DateTime   @updatedAt
 
@@ -280,15 +281,24 @@ model Result {
   @@index([school_id, subject_id, term_id])
 }
 
+enum CommentSource {
+  AUTO
+  MANUAL
+}
+
 model StudentTermStatus {
-  id            String   @id @default(uuid())
-  school_id     String
-  student_id    String
-  term_id       String
-  fees_paid     Boolean  @default(false)
-  result_locked Boolean  @default(false)
-  created_at    DateTime @default(now())
-  updated_at    DateTime @updatedAt
+  id                     String         @id @default(uuid())
+  school_id              String
+  student_id             String
+  term_id                String
+  fees_paid              Boolean        @default(false)
+  result_locked          Boolean        @default(false)
+  teacherComment         String?
+  principalComment       String?
+  teacherCommentSource   CommentSource?
+  principalCommentSource CommentSource?
+  created_at             DateTime       @default(now())
+  updated_at             DateTime       @updatedAt
 
   school  School  @relation(fields: [school_id], references: [id], onDelete: Cascade)
   student Student @relation(fields: [student_id], references: [id], onDelete: Cascade)

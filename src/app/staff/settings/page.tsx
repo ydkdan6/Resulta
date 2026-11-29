@@ -4,6 +4,7 @@ import { getSession } from '@/lib/auth/session';
 import { prisma } from '@/lib/prisma';
 import { ArrowLeft, LogOut, Settings } from 'lucide-react';
 import ChangePasswordForm from '@/components/staff/ChangePasswordForm';
+import NextTermBeginsCard from '@/components/staff/NextTermBeginsCard';
 
 export const instant = false;
 
@@ -22,12 +23,19 @@ export default async function SchoolAdminSettingsPage() {
     redirect('/staff/login');
   }
 
-  const school = session.school_id
-    ? await prisma.school.findUnique({
-        where: { id: session.school_id },
-        select: { name: true, logo_url: true },
-      })
-    : null;
+  const [school, currentTerm] = session.school_id
+    ? await Promise.all([
+        prisma.school.findUnique({
+          where: { id: session.school_id },
+          select: { name: true, logo_url: true },
+        }),
+        prisma.term.findFirst({
+          where: { school_id: session.school_id },
+          orderBy: [{ session: 'desc' }, { term_number: 'desc' }],
+          select: { id: true, session: true, term_number: true, nextTermBegins: true },
+        }),
+      ])
+    : [null, null];
 
   return (
     <div className="min-h-screen bg-[#FAF8F3] text-[#2C2825] flex flex-col justify-between">
@@ -85,7 +93,21 @@ export default async function SchoolAdminSettingsPage() {
           <span>Account Settings</span>
         </div>
 
-        <ChangePasswordForm mustChangePassword={Boolean(session.must_change_password)} />
+        <div className="space-y-6">
+          <ChangePasswordForm mustChangePassword={Boolean(session.must_change_password)} />
+
+          {currentTerm && (
+            <NextTermBeginsCard
+              termId={currentTerm.id}
+              termLabel={`Term ${currentTerm.term_number} (${currentTerm.session})`}
+              initialDate={
+                currentTerm.nextTermBegins
+                  ? currentTerm.nextTermBegins.toISOString().slice(0, 10)
+                  : null
+              }
+            />
+          )}
+        </div>
       </main>
     </div>
   );

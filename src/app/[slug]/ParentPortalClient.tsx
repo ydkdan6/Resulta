@@ -37,6 +37,9 @@ interface TermReport {
   session: string;
   term_number: number;
   is_current: boolean;
+  nextTermBegins?: string | null;
+  teacherComment?: string | null;
+  principalComment?: string | null;
   subjects: SubjectResult[];
 }
 
@@ -535,6 +538,46 @@ export default function ParentPortalClient({
                     %
                   </strong>
                 </div>
+              </div>
+            )}
+
+            {/* Teacher & Principal Comments */}
+            {(selectedTerm.teacherComment || selectedTerm.principalComment) && (
+              <div className="p-4 border-t border-[#E9E4D9] bg-white space-y-3 text-xs">
+                {selectedTerm.teacherComment && (
+                  <div className="p-3 bg-[#FAF8F3] border border-[#E9E4D9] rounded-xs">
+                    <span className="font-mono uppercase text-[10px] text-[#6B645D] block mb-1">
+                      Class Teacher&apos;s Comment
+                    </span>
+                    <p className="text-[#2C2825]">{selectedTerm.teacherComment}</p>
+                  </div>
+                )}
+                {selectedTerm.principalComment && (
+                  <div className="p-3 bg-[#FAF8F3] border border-[#E9E4D9] rounded-xs">
+                    <span className="font-mono uppercase text-[10px] text-[#6B645D] block mb-1">
+                      Principal&apos;s Comment
+                    </span>
+                    <p className="text-[#2C2825]">{selectedTerm.principalComment}</p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Next Term Begins Banner */}
+            {selectedTerm.nextTermBegins && (
+              <div className="px-4 py-3 bg-[#E5EDE5] border-t border-[#D3DDD3] flex items-center gap-2 text-xs text-[#3F4E40] font-medium">
+                <Calendar className="w-4 h-4 shrink-0" />
+                <span>
+                  Next term begins:{" "}
+                  <strong>
+                    {new Date(selectedTerm.nextTermBegins).toLocaleDateString("en-NG", {
+                      weekday: "long",
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </strong>
+                </span>
               </div>
             )}
           </div>

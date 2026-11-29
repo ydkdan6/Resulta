@@ -94,8 +94,15 @@ export async function GET(request: NextRequest) {
         student_id,
         term_id: { in: accessibleTerms.map((t) => t.id) },
       },
-      select: { term_id: true, result_locked: true },
+      select: {
+        term_id: true,
+        result_locked: true,
+        teacherComment: true,
+        principalComment: true,
+      },
     });
+
+    const statusByTermId = new Map(studentStatuses.map((s) => [s.term_id, s]));
 
     const lockedTermIds = new Set(
       studentStatuses.filter((s) => s.result_locked).map((s) => s.term_id)
@@ -113,6 +120,7 @@ export async function GET(request: NextRequest) {
     // For visible terms, retrieve from cache or query DB
     const termsWithResults = await Promise.all(
       visibleTerms.map(async (t) => {
+        const termStatus = statusByTermId.get(t.id);
         const cacheKey = `${t.id}:${student.department_id || 'nodept'}`;
         const cachedResults = getCachedReportCard(school_id, student_id, cacheKey);
         if (cachedResults) {
@@ -122,6 +130,9 @@ export async function GET(request: NextRequest) {
             session: t.session,
             term_number: t.term_number,
             is_current: t.id === session.pin_term_id,
+            nextTermBegins: t.nextTermBegins ? t.nextTermBegins.toISOString() : null,
+            teacherComment: termStatus?.teacherComment ?? null,
+            principalComment: termStatus?.principalComment ?? null,
             subjects: cachedResults,
           };
         }
@@ -163,6 +174,9 @@ export async function GET(request: NextRequest) {
           session: t.session,
           term_number: t.term_number,
           is_current: t.id === session.pin_term_id,
+          nextTermBegins: t.nextTermBegins ? t.nextTermBegins.toISOString() : null,
+          teacherComment: termStatus?.teacherComment ?? null,
+          principalComment: termStatus?.principalComment ?? null,
           subjects: termResults,
         };
       })
